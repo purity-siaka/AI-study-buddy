@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Buddy</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffd93d'/%3E%3Cpath d='M28 30h44M28 50h44M28 70h26' stroke='%231b2340' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script>
+    (function () {
+      try { var t = JSON.parse(localStorage.getItem("sb.theme")); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#ask" aria-label="Study Buddy home"><span class="mark">Study</span> Buddy</a>
+
+      <nav class="nav" aria-label="Study tools">
+        <button data-view="ask" class="nav-btn">Ask</button>
+        <button data-view="quiz" class="nav-btn">Quiz</button>
+        <button data-view="cards" class="nav-btn">Cards</button>
+        <button data-view="notes" class="nav-btn">Notes</button>
+      </nav>
+
+      <section class="timer" aria-label="Focus timer">
+        <p class="timer-label" id="timer-label">Focus</p>
+        <p class="timer-time" id="timer-time" role="timer" aria-live="off">25:00</p>
+        <div class="timer-actions">
+          <button id="timer-toggle" class="btn small">Start</button>
+          <button id="timer-reset" class="btn small ghost">Reset</button>
+        </div>
+      </section>
+
+      <button id="theme" class="btn small ghost theme" aria-label="Switch colour theme">Theme</button>
+    </aside>
+
+    <main class="main">
+      <!-- ASK -->
+      <section id="view-ask" class="view" hidden>
+        <header class="view-head">
+          <h1>Ask anything</h1>
+          <button id="chat-new" class="btn small ghost">New chat</button>
+        </header>
+        <div id="chat" class="chat" aria-live="polite"></div>
+        <form id="chat-form" class="composer">
+          <label class="sr" for="chat-input">Your question</label>
+          <textarea id="chat-input" rows="1" placeholder="Type a question or paste something you're stuck on"></textarea>
+          <button id="chat-send" class="btn primary" type="submit">Send</button>
+        </form>
+      </section>
+
+      <!-- QUIZ -->
+      <section id="view-quiz" class="view" hidden>
+        <header class="view-head"><h1>Quiz</h1></header>
+        <div id="quiz-setup">
+          <form id="quiz-form" class="setup">
+            <label for="quiz-source">What are you studying?</label>
+            <textarea id="quiz-source" rows="6" placeholder="A topic (&quot;the French Revolution&quot;) or paste your notes" required></textarea>
+            <div class="row">
+              <label>Questions
+                <select id="quiz-count"><option>5</option><option>8</option><option>10</option><option>15</option></select>
+              </label>
+              <label>Difficulty
+                <select id="quiz-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
+              </label>
+              <button class="btn primary" type="submit">Generate quiz</button>
+            </div>
+          </form>
+        </div>
+        <div id="quiz-play" hidden></div>
+      </section>
+
+      <!-- CARDS -->
+      <section id="view-cards" class="view" hidden>
+        <header class="view-head">
+          <h1>Flashcards</h1>
+          <div class="head-actions">
+            <button id="cards-export" class="btn small ghost" hidden>Export CSV</button>
+            <button id="cards-new" class="btn small ghost" hidden>New deck</button>
+          </div>
+        </header>
+        <div id="cards-setup">
+          <form id="cards-form" class="setup">
+            <label for="cards-source">What should the cards cover?</label>
+            <textarea id="cards-source" rows="6" placeholder="A topic or paste your notes" required></textarea>
+            <div class="row">
+              <label>Cards
+                <select id="cards-count"><option>10</option><option>15</option><option>20</option><option>30</option></select>
+              </label>
+              <button class="btn primary" type="submit">Make flashcards</button>
+            </div>
+          </form>
+        </div>
+        <div id="cards-play" hidden></div>
+      </section>
+
+      <!-- NOTES -->
+      <section id="view-notes" class="view" hidden>
+        <header class="view-head"><h1>Notes to revision sheet</h1></header>
+        <form id="notes-form" class="setup">
+          <label for="notes-input">Paste your notes</label>
+          <textarea id="notes-input" rows="9" placeholder="Lecture notes, a chapter, a messy brain dump" required minlength="20"></textarea>
+          <div class="row">
+            <label class="btn ghost file">Load a .txt or .md file
+              <input id="notes-file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+            </label>
+            <button class="btn primary" type="submit" id="notes-go">Summarize notes</button>
+          </div>
+        </form>
+        <article id="notes-out" class="sheet prose" hidden></article>
+        <button id="notes-copy" class="btn small ghost" hidden>Copy sheet</button>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
