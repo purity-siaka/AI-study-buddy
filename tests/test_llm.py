@@ -32,3 +32,36 @@ def test_normalize_quiz_all_invalid_raises():
 def test_normalize_cards_accepts_wrapped_object():
     data = {"cards": [{"q": " x ", "a": "y"}, {"q": "", "a": "z"}]}
     assert llm.normalize_cards(data) == [{"q": "x", "a": "y"}]
+
+
+def test_http_error_messages_are_friendly():
+    assert "key was rejected" in str(llm._http_error(401, "{}"))
+    limited = llm._http_error(429, '[{"error": {"message": "quota"}}]')
+    assert limited.status == 429 and "free usage limit" in str(limited)
+    assert "model name" in str(llm._http_error(404, '{"error": {"message": "model not found"}}'))
+    assert "having trouble" in str(llm._http_error(503, "oops"))
+
+
+def test_autodetect_and_placeholder_key(monkeypatch):
+    for name in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "STUDY_PROVIDER"):
+        monkeypatch.delenv(name, raising=False)
+    assert llm.active_provider() is None
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "your-key-here")
+    assert llm.active_provider() is None
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_realkey_123456")
+    assert llm.active_provider() == "groq"
+
+
+def test_save_settings_writes_env_and_validates(monkeypatch, tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("OTHER=keep\nGEMINI_API_KEY=old_key_value_1\n")
+    monkeypatch.setattr(llm, "ENV_PATH", env)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    llm.save_settings("gemini", "new_key_value_2")
+    text = env.read_text()
+    assert "OTHER=keep" in text and "GEMINI_API_KEY=new_key_value_2" in text and "old_key" not in text
+    assert "STUDY_PROVIDER=gemini" in text
+    with pytest.raises(ValueError):
+        llm.save_settings("gemini", "bad key with spaces")
+    with pytest.raises(ValueError):
+        llm.save_settings("nope")

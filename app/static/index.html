@@ -3,120 +3,256 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Study Buddy</title>
+  <title>Study Buddy | Mikasa Labs</title>
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffd93d'/%3E%3Cpath d='M28 30h44M28 50h44M28 70h26' stroke='%231b2340' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/styles.css">
+  <meta name="theme-color" content="#010929">
+  <link rel="icon" type="image/png" href="/static/img/favicon.png">
+  <link rel="stylesheet" href="/static/styles.css?v=1.2.0">
   <script>
     (function () {
       try { var t = JSON.parse(localStorage.getItem("sb.theme")); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
     })();
   </script>
 </head>
-<body>
-  <div class="shell">
-    <aside class="rail">
-      <a class="brand" href="#ask" aria-label="Study Buddy home"><span class="mark">Study</span> Buddy</a>
+<body data-view="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-ask" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></symbol>
+    <symbol id="i-setup" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  </defs>
+</svg>
 
-      <nav class="nav" aria-label="Study tools">
-        <button data-view="ask" class="nav-btn">Ask</button>
-        <button data-view="quiz" class="nav-btn">Quiz</button>
-        <button data-view="cards" class="nav-btn">Cards</button>
-        <button data-view="notes" class="nav-btn">Notes</button>
-      </nav>
+<div class="app">
+  <!-- LEFT: navigation -->
+  <aside class="side">
+    <a class="brand" href="#home" aria-label="Study Buddy by Mikasa Labs, home">
+      <img class="brand-mark" src="/static/img/mark.png" alt="" width="40" height="40">
+      <span class="brand-text"><span class="brand-name">Study Buddy</span><span class="brand-by">by Mikasa Labs</span></span>
+    </a>
 
-      <section class="timer" aria-label="Focus timer">
-        <p class="timer-label" id="timer-label">Focus</p>
-        <p class="timer-time" id="timer-time" role="timer" aria-live="off">25:00</p>
-        <div class="timer-actions">
-          <button id="timer-toggle" class="btn small">Start</button>
-          <button id="timer-reset" class="btn small ghost">Reset</button>
-        </div>
-      </section>
+    <nav class="nav" aria-label="Main">
+      <button data-view="home" class="nav-btn"><svg class="ico"><use href="#i-home"/></svg><span>Home</span></button>
+      <p class="nav-label">Study</p>
+      <button data-view="ask" class="nav-btn"><svg class="ico"><use href="#i-ask"/></svg><span>Ask</span></button>
+      <button data-view="notes" class="nav-btn"><svg class="ico"><use href="#i-notes"/></svg><span>Notes</span></button>
+      <button data-view="quiz" class="nav-btn"><svg class="ico"><use href="#i-quiz"/></svg><span>Quiz</span></button>
+      <button data-view="cards" class="nav-btn"><svg class="ico"><use href="#i-cards"/></svg><span>Cards</span></button>
+    </nav>
 
-      <button id="theme" class="btn small ghost theme" aria-label="Switch colour theme">Theme</button>
-    </aside>
+    <div class="side-foot">
+      <button id="ai-status" class="ai-chip" data-view="setup" title="AI connection settings">
+        <span class="dot" id="ai-dot"></span><span id="ai-status-text">Checking AI...</span>
+      </button>
+      <div class="foot-row">
+        <button data-view="setup" class="nav-btn nav-setup"><svg class="ico"><use href="#i-setup"/></svg><span>Setup</span></button>
+        <button id="theme" class="btn small ghost" aria-label="Switch colour theme">Theme</button>
+      </div>
+    </div>
+  </aside>
 
-    <main class="main">
-      <!-- ASK -->
-      <section id="view-ask" class="view" hidden>
-        <header class="view-head">
-          <h1>Ask anything</h1>
-          <button id="chat-new" class="btn small ghost">New chat</button>
-        </header>
-        <div id="chat" class="chat" aria-live="polite"></div>
-        <form id="chat-form" class="composer">
-          <label class="sr" for="chat-input">Your question</label>
-          <textarea id="chat-input" rows="1" placeholder="Type a question or paste something you're stuck on"></textarea>
-          <button id="chat-send" class="btn primary" type="submit">Send</button>
+  <!-- CENTRE: workspace -->
+  <main class="main">
+    <div id="banner" class="banner" role="status" hidden>
+      <p><strong>Connect an AI to start studying.</strong> It takes about a minute and there are free options.</p>
+      <button class="btn small primary" data-view="setup">Open setup</button>
+    </div>
+
+    <!-- HOME -->
+    <section id="view-home" class="view" hidden>
+      <div class="hero">
+        <p class="hero-hello" id="hello">Hello</p>
+        <h1>What are we studying today?</h1>
+        <form id="home-ask" class="hero-ask">
+          <label class="sr" for="home-input">Ask a question</label>
+          <input id="home-input" type="text" placeholder="Ask anything, or paste what you're stuck on" autocomplete="off">
+          <button class="btn" type="submit">Ask</button>
         </form>
-      </section>
+        <form id="name-form" class="name-form" hidden>
+          <label class="sr" for="name-input">Your name</label>
+          <input id="name-input" type="text" maxlength="30" placeholder="What should I call you?" autocomplete="given-name">
+          <button class="btn small" type="submit">Save name</button>
+        </form>
+        <button id="name-edit" class="linklike" type="button" hidden>Change name</button>
+      </div>
 
-      <!-- QUIZ -->
-      <section id="view-quiz" class="view" hidden>
-        <header class="view-head"><h1>Quiz</h1></header>
-        <div id="quiz-setup">
-          <form id="quiz-form" class="setup">
-            <label for="quiz-source">What are you studying?</label>
-            <textarea id="quiz-source" rows="6" placeholder="A topic (&quot;the French Revolution&quot;) or paste your notes" required></textarea>
-            <div class="row">
-              <label>Questions
-                <select id="quiz-count"><option>5</option><option>8</option><option>10</option><option>15</option></select>
-              </label>
-              <label>Difficulty
-                <select id="quiz-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
-              </label>
-              <button class="btn primary" type="submit">Generate quiz</button>
-            </div>
-          </form>
+      <h2 class="section-title">Start here</h2>
+      <div class="tiles">
+        <button class="tile" data-view="ask"><svg class="ico"><use href="#i-ask"/></svg><span class="tile-title">Ask</span><span class="tile-desc">Get a step-by-step explanation, any time.</span><span class="tile-state" id="tile-ask"></span></button>
+        <button class="tile" data-view="notes"><svg class="ico"><use href="#i-notes"/></svg><span class="tile-title">Notes</span><span class="tile-desc">Turn messy notes into a revision sheet.</span><span class="tile-state" id="tile-notes"></span></button>
+        <button class="tile" data-view="quiz"><svg class="ico"><use href="#i-quiz"/></svg><span class="tile-title">Quiz</span><span class="tile-desc">Test yourself on a topic or your notes.</span><span class="tile-state" id="tile-quiz"></span></button>
+        <button class="tile" data-view="cards"><svg class="ico"><use href="#i-cards"/></svg><span class="tile-title">Cards</span><span class="tile-desc">Flip flashcards and track what you know.</span><span class="tile-state" id="tile-cards"></span></button>
+      </div>
+
+      <section class="card checkin" aria-labelledby="checkin-title">
+        <h2 id="checkin-title">How are you feeling about studying today?</h2>
+        <div class="moods">
+          <button class="mood" data-mood="ready" type="button">Ready, let's go</button>
+          <button class="mood" data-mood="low" type="button">Not feeling it</button>
+          <button class="mood" data-mood="pause" type="button">I need a minute</button>
+          <button class="mood" data-mood="stuck" type="button">I'm stuck on something</button>
         </div>
-        <div id="quiz-play" hidden></div>
-      </section>
-
-      <!-- CARDS -->
-      <section id="view-cards" class="view" hidden>
-        <header class="view-head">
-          <h1>Flashcards</h1>
-          <div class="head-actions">
-            <button id="cards-export" class="btn small ghost" hidden>Export CSV</button>
-            <button id="cards-new" class="btn small ghost" hidden>New deck</button>
-          </div>
-        </header>
-        <div id="cards-setup">
-          <form id="cards-form" class="setup">
-            <label for="cards-source">What should the cards cover?</label>
-            <textarea id="cards-source" rows="6" placeholder="A topic or paste your notes" required></textarea>
-            <div class="row">
-              <label>Cards
-                <select id="cards-count"><option>10</option><option>15</option><option>20</option><option>30</option></select>
-              </label>
-              <button class="btn primary" type="submit">Make flashcards</button>
-            </div>
-          </form>
+        <div id="mood-reply" class="mood-reply" hidden>
+          <p id="mood-text"></p>
+          <button id="mood-go" class="btn small primary" type="button"></button>
         </div>
-        <div id="cards-play" hidden></div>
       </section>
+    </section>
 
-      <!-- NOTES -->
-      <section id="view-notes" class="view" hidden>
-        <header class="view-head"><h1>Notes to revision sheet</h1></header>
-        <form id="notes-form" class="setup">
-          <label for="notes-input">Paste your notes</label>
-          <textarea id="notes-input" rows="9" placeholder="Lecture notes, a chapter, a messy brain dump" required minlength="20"></textarea>
+    <!-- ASK -->
+    <section id="view-ask" class="view" hidden>
+      <header class="view-head">
+        <div><h1>Ask</h1><p class="sub">Explanations that build up step by step.</p></div>
+        <button id="chat-new" class="btn small ghost">New chat</button>
+      </header>
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <p id="chat-error" class="inline-error" role="alert" hidden></p>
+      <form id="chat-form" class="composer">
+        <label class="sr" for="chat-input">Your question</label>
+        <textarea id="chat-input" rows="1" placeholder="Type a question or paste something you're stuck on"></textarea>
+        <button id="chat-send" class="btn primary" type="submit">Send</button>
+      </form>
+    </section>
+
+    <!-- NOTES -->
+    <section id="view-notes" class="view" hidden>
+      <header class="view-head"><div><h1>Notes</h1><p class="sub">Paste notes and get a clean revision sheet.</p></div></header>
+      <form id="notes-form" class="setup">
+        <label for="notes-input">Your notes</label>
+        <textarea id="notes-input" rows="9" placeholder="Lecture notes, a chapter, a messy brain dump" required minlength="20"></textarea>
+        <div class="row">
+          <label class="btn ghost file">Load a .txt or .md file
+            <input id="notes-file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+          </label>
+          <button class="btn primary" type="submit" id="notes-go">Summarize notes</button>
+        </div>
+      </form>
+      <article id="notes-out" class="sheet prose" hidden></article>
+      <div id="notes-actions" class="actions" hidden>
+        <button id="notes-quiz" class="btn small primary" type="button">Quiz me on this</button>
+        <button id="notes-cards" class="btn small" type="button">Make flashcards</button>
+        <button id="notes-copy" class="btn small ghost" type="button">Copy sheet</button>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="view-quiz" class="view" hidden>
+      <header class="view-head"><div><h1>Quiz</h1><p class="sub">Multiple choice, with a reason for every answer.</p></div></header>
+      <div id="quiz-setup">
+        <form id="quiz-form" class="setup">
+          <label for="quiz-source">What are you studying?</label>
+          <textarea id="quiz-source" rows="6" placeholder="A topic (&quot;the French Revolution&quot;) or paste your notes" required></textarea>
           <div class="row">
-            <label class="btn ghost file">Load a .txt or .md file
-              <input id="notes-file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+            <label>Questions
+              <select id="quiz-count"><option>5</option><option>8</option><option>10</option><option>15</option></select>
             </label>
-            <button class="btn primary" type="submit" id="notes-go">Summarize notes</button>
+            <label>Difficulty
+              <select id="quiz-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
+            </label>
+            <button class="btn primary" type="submit">Generate quiz</button>
           </div>
         </form>
-        <article id="notes-out" class="sheet prose" hidden></article>
-        <button id="notes-copy" class="btn small ghost" hidden>Copy sheet</button>
-      </section>
-    </main>
-  </div>
+      </div>
+      <div id="quiz-play" hidden></div>
+    </section>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="/static/app.js"></script>
+    <!-- CARDS -->
+    <section id="view-cards" class="view" hidden>
+      <header class="view-head">
+        <div><h1>Cards</h1><p class="sub">Flip, mark what you know, export to Anki.</p></div>
+        <div class="head-actions">
+          <button id="cards-export" class="btn small ghost" hidden>Export CSV</button>
+          <button id="cards-new" class="btn small ghost" hidden>New deck</button>
+        </div>
+      </header>
+      <div id="cards-setup">
+        <form id="cards-form" class="setup">
+          <label for="cards-source">What should the cards cover?</label>
+          <textarea id="cards-source" rows="6" placeholder="A topic or paste your notes" required></textarea>
+          <div class="row">
+            <label>Cards
+              <select id="cards-count"><option>10</option><option>15</option><option>20</option><option>30</option></select>
+            </label>
+            <button class="btn primary" type="submit">Make flashcards</button>
+          </div>
+        </form>
+      </div>
+      <div id="cards-play" hidden></div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="view-setup" class="view" hidden>
+      <header class="view-head"><div><h1>Setup</h1><p class="sub">Connect the AI that answers your questions.</p></div></header>
+      <img class="logo logo-light" src="/static/img/logo-light.png" alt="Mikasa Labs. Technology without limits." width="110" height="110">
+      <img class="logo logo-dark" src="/static/img/logo-dark.png" alt="Mikasa Labs. Technology without limits." width="110" height="110">
+      <p class="lede">Pick one. The first four are free.</p>
+      <form id="setup-form" class="setup">
+        <fieldset class="providers"><legend class="sr">Choose an AI provider</legend><div id="provider-list"></div></fieldset>
+        <div class="how">
+          <h2 id="how-title">How to connect</h2>
+          <ol id="how-steps"></ol>
+          <a id="key-link" class="btn small" href="#" target="_blank" rel="noopener noreferrer">Open the key page</a>
+        </div>
+        <div id="key-row">
+          <label for="key-input">API key</label>
+          <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key here">
+        </div>
+        <details class="adv">
+          <summary>Advanced: model name</summary>
+          <label for="model-input">Model</label>
+          <input id="model-input" type="text" autocomplete="off" spellcheck="false">
+          <p class="hint">Leave this alone unless an error says the model isn't available.</p>
+        </details>
+        <div class="row"><button id="setup-save" class="btn primary" type="submit">Save and test</button></div>
+        <p id="setup-result" class="result" role="status" hidden></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- RIGHT: today -->
+  <aside class="today" aria-label="Today">
+    <section class="panel" id="panel-timer">
+      <h2>Focus timer</h2>
+      <p class="timer-time" id="timer-time" role="timer" aria-live="off">25:00</p>
+      <p class="timer-label" id="timer-label">Focus</p>
+      <div class="presets" role="group" aria-label="Timer length">
+        <button class="preset" data-min="25" data-label="Focus" type="button">25</button>
+        <button class="preset" data-min="15" data-label="Short focus" type="button">15</button>
+        <button class="preset" data-min="5" data-label="Break" type="button">5 break</button>
+      </div>
+      <div class="timer-actions">
+        <button id="timer-toggle" class="btn small primary" type="button">Start</button>
+        <button id="timer-reset" class="btn small ghost" type="button">Reset</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Today</h2>
+      <dl class="stats">
+        <div><dt>Focus sessions</dt><dd id="st-focus">0</dd></div>
+        <div><dt>Quiz answers right</dt><dd id="st-right">0</dd></div>
+        <div><dt>Cards known</dt><dd id="st-known">0</dd></div>
+        <div><dt>Day streak</dt><dd id="st-streak">0</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2>Plan</h2>
+      <form id="plan-form" class="plan-form">
+        <label class="sr" for="plan-input">Add a task</label>
+        <input id="plan-input" type="text" maxlength="80" placeholder="Add a task, e.g. Biology ch. 4" autocomplete="off">
+        <button class="btn small" type="submit">Add</button>
+      </form>
+      <ul id="plan-list" class="plan-list"></ul>
+      <button id="plan-clear" class="linklike" type="button" hidden>Clear finished</button>
+    </section>
+  </aside>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js?v=1.2.0"></script>
 </body>
 </html>
